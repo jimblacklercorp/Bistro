@@ -527,8 +527,8 @@ VkPipeline Renderer::createComputePipeline(const uint32_t* cs, size_t size, cons
     ci.stage.pName = "main";
     ci.layout = layout ? layout : pipelineLayout_;
     VkPipeline p = VK_NULL_HANDLE;
-    if (vkCreateComputePipelines(ctx_.device, VK_NULL_HANDLE, 1, &ci, nullptr, &p) != VK_SUCCESS)
-        LOGE("Failed to create compute pipeline %s", name);
+    VkResult res = vkCreateComputePipelines(ctx_.device, VK_NULL_HANDLE, 1, &ci, nullptr, &p);
+    if (res != VK_SUCCESS) LOGE("Failed to create compute pipeline %s (VkResult %d)", name, res);
     vkDestroyShaderModule(ctx_.device, module, nullptr);
     VulkanDebug::setObjectName(ctx_.device, p, VK_OBJECT_TYPE_PIPELINE, name);
     return p;
@@ -656,8 +656,9 @@ VkPipeline Renderer::createGraphicsPipeline(const uint32_t* vs, size_t vsSize, c
     pci.pDynamicState = &dy;
     pci.layout = layout;
     VkPipeline pipeline = VK_NULL_HANDLE;
-    if (vkCreateGraphicsPipelines(ctx_.device, VK_NULL_HANDLE, 1, &pci, nullptr, &pipeline) != VK_SUCCESS) {
-        LOGE("Failed to create pipeline %s", name);
+    VkResult res = vkCreateGraphicsPipelines(ctx_.device, VK_NULL_HANDLE, 1, &pci, nullptr, &pipeline);
+    if (res != VK_SUCCESS) {
+        LOGE("Failed to create pipeline %s (VkResult %d)", name, res);
     }
     vkDestroyShaderModule(ctx_.device, vsm, nullptr);
     if (fsm) vkDestroyShaderModule(ctx_.device, fsm, nullptr);
