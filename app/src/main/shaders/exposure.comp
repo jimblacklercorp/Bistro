@@ -1,5 +1,6 @@
 #version 460
 #extension GL_GOOGLE_include_directive : require
+#define EXPOSURE_BUFFER_WRITABLE
 #include "common.glsl"
 
 // Automatic exposure: measures the centre-weighted average log luminance of the HDR frame and

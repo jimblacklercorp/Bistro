@@ -28,7 +28,12 @@ bool VulkanContext::init() {
     std::vector<VkExtensionProperties> instExts(count);
     vkEnumerateInstanceExtensionProperties(nullptr, &count, instExts.data());
     std::vector<const char*> extensions = {VK_KHR_SURFACE_EXTENSION_NAME, VK_KHR_ANDROID_SURFACE_EXTENSION_NAME};
-    if (hasExtension(instExts, VK_EXT_DEBUG_UTILS_EXTENSION_NAME)) extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+    const bool hasDebugUtils = hasExtension(instExts, VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+    if (hasDebugUtils) extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+    // VK_EXT_debug_marker (the fallback when debug_utils is missing) requires the
+    // VK_EXT_debug_report instance extension.
+    const bool debugReportEnabled = !hasDebugUtils && hasExtension(instExts, VK_EXT_DEBUG_REPORT_EXTENSION_NAME);
+    if (debugReportEnabled) extensions.push_back(VK_EXT_DEBUG_REPORT_EXTENSION_NAME);
 
     VkApplicationInfo app{VK_STRUCTURE_TYPE_APPLICATION_INFO};
     app.pApplicationName = "Bistro";
@@ -140,7 +145,7 @@ bool VulkanContext::init() {
     std::vector<VkExtensionProperties> devExts(count);
     vkEnumerateDeviceExtensionProperties(physicalDevice, nullptr, &count, devExts.data());
     std::vector<const char*> deviceExtensions = {VK_KHR_SWAPCHAIN_EXTENSION_NAME};
-    if (hasExtension(devExts, VK_EXT_DEBUG_MARKER_EXTENSION_NAME)) {
+    if (debugReportEnabled && hasExtension(devExts, VK_EXT_DEBUG_MARKER_EXTENSION_NAME)) {
         deviceExtensions.push_back(VK_EXT_DEBUG_MARKER_EXTENSION_NAME);
     }
 

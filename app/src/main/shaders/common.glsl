@@ -74,7 +74,14 @@ layout(set = 0, binding = 8) uniform sampler2D hdrTexture;
 layout(set = 0, binding = 9) uniform sampler2D bloomTexture;
 // Previous frame's half-res SSAO (R = ambient visibility, G = view depth), reprojected in scene.frag.
 layout(set = 0, binding = 10) uniform sampler2D aoTexture;
-layout(set = 0, binding = 11, std430) buffer ExposureBuffer {
+// Only exposure.comp writes the exposure buffer. Everywhere else it is read-only,
+// which fragment shaders require unless fragmentStoresAndAtomics is enabled.
+#ifdef EXPOSURE_BUFFER_WRITABLE
+#define EXPOSURE_BUFFER_ACCESS
+#else
+#define EXPOSURE_BUFFER_ACCESS readonly
+#endif
+layout(set = 0, binding = 11, std430) EXPOSURE_BUFFER_ACCESS buffer ExposureBuffer {
     float exposure;   // adapted exposure multiplier
     float avgLogLum;  // measured log2 luminance
     float pad0;
