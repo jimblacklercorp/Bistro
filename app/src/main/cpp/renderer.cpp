@@ -2091,7 +2091,9 @@ void Renderer::drawFrame(double timeSeconds, double dtSeconds) {
     vkResetFences(ctx_.device, 1, &frame.fence);
 
     VkCommandBuffer cmd = frame.cmd;
-    vkResetCommandBuffer(cmd, 0);
+    // Release the command buffer's resources on reset. With flags 0, the Mali driver on Pixel 9a keeps the host memory it
+    // allocates for the timestamp query commands across resets and never reuses it, leaking about 1.4 KB per frame.
+    vkResetCommandBuffer(cmd, VK_COMMAND_BUFFER_RESET_RELEASE_RESOURCES_BIT);
     VkCommandBufferBeginInfo bi{VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};
     bi.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
     vkBeginCommandBuffer(cmd, &bi);
